@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>BMS TRACKING</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <style>
+    :root{ --green:#11a36b; --green2:#0b8658; --mint:#eafff5; }
+    body{ background: linear-gradient(180deg,#eafff5 0%, #f6fffb 100%); }
+    .appbar{
+      background: linear-gradient(90deg, #11a36b, #0fa06b); color:#fff; padding:.6rem 1rem;
+      position:sticky; top:0; z-index:10;
+      box-shadow: 0 8px 18px rgba(17,163,107,.25);
+    }
+    .card-soft{
+      background:#ffffff; border:1px solid #d9f6e8; border-radius:16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.05);
+    }
+    .metric { font-weight:700; }
+    .chip { background:#e9fff5; border:1px solid #92f0c8; color:#065e40; padding:.25rem .5rem; border-radius:999px; font-family:monospace; }
+    .promo{
+      border:2px dashed #7bc57b; padding:1rem; border-radius:16px; background:#f6fff6;
+    }
+    .battery-bar{
+      height:20px; background:#eafaf2; border-radius:999px; overflow:hidden; border:1px solid #c7efd9;
+    }
+    .battery-fill{
+      height:100%; width:0%; background:linear-gradient(90deg,#5bd08c,#11a36b);
+      transition:width .6s;
+    }
+  </style>
+</head>
+<body>
+  <div class="appbar d-flex align-items-center justify-content-between gap-2 flex-wrap">
+    <div class="d-flex align-items-center gap-2">
+      <strong>EVlog ENERGY</strong>
+      <a href="/map" class="btn btn-sm btn-light">Bản đồ</a>
+    </div>
+    <div><strong>BMS TRACKING</strong></div>
+    <div class="d-flex align-items-center gap-2">
+      <span>Xin chào, {{ data.user or "A" }}</span>
+      <a href="/logout" class="btn btn-sm btn-outline-light">Đang xuất</a>
+    </div>
+  </div>
+
+  <div class="container my-3">
+    <div class="card card-soft p-3">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <small class="text-muted">Thiết bị/RFID:</small>
+        <span class="chip">{{ data.rfid }}</span>
+      </div>
+      <h5 class="mb-3">Thông số khối pin</h5>
+
+      <div class="row gy-3">
+        <div class="col-12">
+          <div class="d-flex justify-content-between">
+            <span>Phần trăm pin hiện tại</span>
+            <strong id="pctLabel">{{ data.percent }}%</strong>
+          </div>
+          <div class="battery-bar mt-1"><div id="batteryFill" class="battery-fill" style="width: {{ data.percent }}%"></div></div>
+        </div>
+        <div class="col-6">Dung lượng tối đa: <span class="metric" id="cap">{{ data.capacity_kwh }}</span> kWh</div>
+        <div class="col-6">Chu kỳ sạc xả: <span class="metric" id="cycles">{{ data.cycles }}</span></div>
+        <div class="col-6">Nhiệt độ BMS: <span class="metric" id="bmsTemp">{{ data.bms_temp }}</span>°C</div>
+        <div class="col-6">Nhiệt độ pin: <span class="metric" id="packTemp">{{ data.pack_temp }}</span>°C</div>
+        <div class="col-6">SOH (mất mát dung lượng): <span class="metric">{{ data.soh_capacity }}</span></div>
+        <div class="col-6">SOH (thay đổi điện trở trong): <span class="metric">{{ data.soh_resistance }}</span></div>
+        <div class="col-6">Mức độ lão hóa hiện tại: <span class="metric">{{ data.aging }}</span>%/100%</div>
+      </div>
+    </div>
+
+    <div class="promo my-3">
+      <h5>AI Assistant: Pin của bạn đã lão hóa, tiến hành thay ngay!</h5>
+      <a class="btn btn-success" href="/map">Tìm điểm thay pin gần đây</a>
+    </div>
+  </div>
+
+  <script>
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    let pct = {{ data.percent }};
+    let cycles = {{ data.cycles }};
+    let bmsTemp = {{ data.bms_temp }};
+    let packTemp = {{ data.pack_temp }};
+
+    const pctLabel = document.getElementById("pctLabel");
+    const batteryFill = document.getElementById("batteryFill");
+
+    function tick(){
+      const dv = Math.round((Math.random()*4-2)); // -2..+2
+    
+      bmsTemp = clamp(bmsTemp + Math.round(Math.random()*2-1), 21, 25);
+      packTemp = clamp(packTemp + Math.round(Math.random()*2-1), 21, 58);
+    
+
+      pctLabel.textContent = pct + "%";
+      batteryFill.style.width = pct + "%";
+      document.getElementById("bmsTemp").textContent = bmsTemp;
+      document.getElementById("packTemp").textContent = packTemp;
+      document.getElementById("cycles").textContent = cycles;
+    }
+    setInterval(tick, 3600);
+  </script>
+</body>
+</html>
